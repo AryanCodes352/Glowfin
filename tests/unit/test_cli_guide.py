@@ -82,8 +82,12 @@ def test_guide_does_not_print_partial_guide_on_error(
     assert len(calls) == 2
 
 
+@pytest.mark.parametrize("error_type", ["not_found", "validation_failed"])
 def test_guide_keeps_not_found_sections(
-    guide_context: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    guide_context: None,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    error_type: str,
 ) -> None:
     calls: list[str] = []
 
@@ -91,7 +95,7 @@ def test_guide_keeps_not_found_sections(
         calls.append(str(args[2]))
         if len(calls) == 2:
             yield engine.sse(
-                "error", {"type": "not_found", "message": "Not found in this codebase."}
+                "error", {"type": error_type, "message": "No verified answer for this section."}
             )
         else:
             yield engine.sse("token", {"text": "Verified section."})
