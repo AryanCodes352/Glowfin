@@ -519,7 +519,7 @@ def guide(
                 text.append(json.loads(event["data"])["text"])
             elif event["event"] == "error":
                 error = json.loads(event["data"])
-                if error.get("type") != "not_found":
+                if error["type"] not in {"not_found", "validation_failed"}:
                     err.print(Text(error["message"], style="red"))
                     raise typer.Exit(1)
         return "".join(text).strip()
